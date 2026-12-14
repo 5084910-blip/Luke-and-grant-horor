@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to The Red Woods</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body, html { width: 100%; height: 100%; overflow: hidden; background: #060101; color: #f5e6e6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    .rw-btn {
+      background: linear-gradient(180deg, #4a0c0c 0%, #1f0404 100%);
+      border: 1px solid #9e1b1b;
+      color: #fff;
+      padding: 10px 18px;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .rw-btn:hover { background: linear-gradient(180deg, #6e1212 0%, #330707 100%); box-shadow: 0 0 18px rgba(255,40,40,0.6); transform: translateY(-1px); }
+    .rw-btn:active { transform: scale(0.94); }
+    .rw-btn.rw-gold { border-color: #ffd700; color: #ffd700; }
+    .rw-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .rw-screen { position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at center,rgba(20,3,3,0.45) 0%,rgba(4,1,1,0.85) 100%); }
+    .rw-card { background:rgba(14,3,3,0.88);border:1px solid #661515;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px; }
+    .rw-card h3 { color:#ff4d4d;font-size:14px;border-bottom:1px solid #4d1111;padding-bottom:6px;text-transform:uppercase; }
+    .rw-row { display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(0,0,0,0.55);padding:8px 10px;border-radius:6px;font-size:13px; }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas" style="position:fixed;inset:0;width:100%;height:100%;z-index:1;"></canvas>
+  <div id="vignette" style="position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(circle,transparent 35%,rgba(5,0,0,0.92) 100%);"></div>
+
+  <div id="top-bar" style="position:fixed;top:14px;left:16px;right:16px;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" id="btn-music" class="rw-btn">Music: Click to Start</button>
+      <button type="button" id="btn-pause" class="rw-btn" style="display:none;">Pause</button>
+      <button type="button" id="btn-restart-top" class="rw-btn" style="display:none;">Restart</button>
+      <button type="button" id="btn-fullscreen" class="rw-btn">Fullscreen</button>
+      <button type="button" id="btn-menu-top" class="rw-btn" style="display:none;">Main Menu</button>
+    </div>
+    <div id="coin-badge" style="background:rgba(20,6,4,0.92);border:1px solid #d49b00;color:#ffd700;padding:8px 16px;border-radius:20px;font-weight:800;font-size:14px;">Coins: 100</div>
+  </div>
+
+  <div id="cutscene-screen" class="rw-screen">
+    <div style="max-width:650px;width:92%;background:rgba(12,2,2,0.92);border:2px solid #8f1818;border-radius:12px;padding:28px;text-align:center;">
+      <div id="cut-art" style="font-size:44px;margin-bottom:10px;">&#127829;&#127769;</div>
+      <h2 id="cut-title" style="color:#ff4747;font-size:24px;margin-bottom:12px;">THE PIZZA PLACE — NIGHT</h2>
+      <p id="cut-text" style="font-size:16px;line-height:1.6;color:#f0dede;margin-bottom:22px;">
+        On a dark night, Jim wanted to have some pizza at a place called The Pizza Place. Something feels really off... everybody inside is smiling like their life depends on it.
+      </p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" id="btn-cut-next" class="rw-btn">Take a Bite of Pizza...</button>
+        <button type="button" id="btn-cut-skip" class="rw-btn">Skip to Lobby</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="lobby-screen" class="rw-screen" style="display:none;">
+    <h1 style="font-size:clamp(30px,5vw,60px);color:#e61c1c;text-shadow:0 0 25px rgba(230,20,20,0.9);letter-spacing:3px;text-align:center;">WELCOME TO THE RED WOODS</h1>
+    <p style="color:#d9c3c3;font-size:13px;letter-spacing:2px;margin:6px 0 16px;text-align:center;">HIDE IN BUSHES &bull; CLIMB TREES &bull; SURVIVE THE NIGHT</p>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:16px;">
+      <button type="button" id="btn-watch-intro" class="rw-btn">Watch Intro Cutscene</button>
+      <button type="button" id="btn-start-tut" class="rw-btn">Tutorial (Luke &amp; Grant)</button>
+      <button type="button" id="btn-start-sudie" class="rw-btn rw-gold">Side Game: Sudie Before Sunrise</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;width:100%;max-width:1080px;max-height:60vh;overflow-y:auto;">
+      <div class="rw-card">
+        <h3>Levels &amp; Checkpoints</h3>
+        <div id="levels-container" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <div class="rw-card">
+        <h3>Character &amp; Weapon Packs</h3>
+        <div id="packs-container" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <div class="rw-card">
+        <h3>Quests &amp; Admin Code</h3>
+        <div id="quests-container" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div style="font-size:12px;color:#bbb;margin-top:8px;">Admin Code (Type: <strong>Luke and Grant</strong>):</div>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <input type="text" id="admin-code-input" placeholder="Enter admin code..." style="flex:1;background:#0a0202;border:1px solid #751818;color:#fff;padding:8px 10px;border-radius:6px;" />
+          <button type="button" id="btn-admin-redeem" class="rw-btn rw-gold">Redeem</button>
+        </div>
+        <div id="admin-feedback" style="font-size:12px;color:#ffd700;margin-top:6px;min-height:16px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pause-screen" class="rw-screen" style="display:none;background:rgba(4,1,1,0.9);">
+    <h2 style="font-size:44px;color:#e61c1c;margin-bottom:16px;">GAME PAUSED</h2>
+    <div style="display:flex;flex-direction:column;gap:12px;width:230px;">
+      <button type="button" id="btn-resume" class="rw-btn">Resume</button>
+      <button type="button" id="btn-pause-restart" class="rw-btn">Restart</button>
+      <button type="button" id="btn-pause-fs" class="rw-btn">Fullscreen</button>
+      <button type="button" id="btn-pause-menu" class="rw-btn">Main Menu</button>
+    </div>
+  </div>
+
+  <div id="end-screen" class="rw-screen" style="display:none;background:rgba(4,1,1,0.92);">
+    <h2 id="end-title" style="font-size:42px;color:#e61c1c;margin-bottom:10px;text-align:center;">YOU WERE CAUGHT</h2>
+    <p id="end-msg" style="max-width:520px;text-align:center;color:#e8d6d6;margin-bottom:20px;line-height:1.5;"></p>
+    <div style="display:flex;gap:12px;">
+      <button type="button" id="btn-end-restart" class="rw-btn">Restart</button>
+      <button type="button" id="btn-end-menu" class="rw-btn">Main Menu</button>
+    </div>
+  </div>
+
+  <div id="hud" style="display:none;position:fixed;inset:0;z-index:10;pointer-events:none;">
+    <div id="status-pill" style="display:none;position:absolute;top:68px;left:50%;transform:translateX(-50%);background:rgba(165,15,15,0.92);padding:8px 18px;border-radius:20px;font-weight:800;font-size:13px;"></div>
+    <div id="dialogue" style="position:absolute;bottom:125px;left:50%;transform:translateX(-50%);width:min(660px,92vw);background:rgba(12,3,3,0.94);border:1px solid #a81c1c;border-radius:8px;padding:12px 16px;text-align:center;">
+      <div id="dialogue-speaker" style="color:#ff5252;font-weight:800;font-size:12px;margin-bottom:4px;"></div>
+      <div id="dialogue-text" style="font-size:14px;color:#f5e6e6;"></div>
+    </div>
+    <div style="position:absolute;bottom:16px;left:16px;background:rgba(10,2,2,0.88);border:1px solid #611414;padding:10px 14px;border-radius:8px;font-size:13px;line-height:1.6;">
+      <div><strong>Mode:</strong> <span id="hud-mode">Chapter 1</span></div>
+      <div><strong>Loadout:</strong> <span id="hud-pack">Jim (Starter) [Flashlight]</span></div>
+      <div><strong>Checkpoint:</strong> <span id="hud-cp">Start</span> | <strong>Goal:</strong> <span id="hud-goal">Reach Cabin</span></div>
+      <div><strong>Noise:</strong> <span id="hud-noise">Silent</span></div>
+    </div>
+    <div style="position:absolute;bottom:16px;right:16px;background:rgba(10,2,2,0.88);border:1px solid #471010;padding:10px 14px;border-radius:8px;font-size:12px;color:#ccb8b8;text-align:right;line-height:1.5;">
+      <strong>W / S</strong> Walk &bull; <strong>A / D</strong> Turn<br>
+      <strong>Shift</strong> Sprint &bull; <strong>C</strong> Crouch<br>
+      <strong>E</strong> Bush / Tree &bull; <strong>F</strong> Weapon
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    let audioCtx = null, musicOn = false, musicTimer = null;
+
+    function initAudio() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        if (!musicTimer) {
+          musicOn = true;
+          document.getElementById("btn-music").textContent = "Music: ON";
+          const notes = [65.41, 73.42, 77.78, 98.0, 61.74];
+          let idx = 0;
+          musicTimer = setInterval(function () {
+            if (!musicOn || !audioCtx) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(notes[idx % notes.length], now);
